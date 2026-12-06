@@ -18,65 +18,8 @@ import ScanProgressModal from './components/ScanProgressModal'
 import ResultModal from './components/ResultModal'
 import toast from './components/Toast'
 import ConfirmDialog from './components/ConfirmDialog'
-
-interface CleanCategory {
-  id: string
-  name: string
-  description: string
-  items: CleanItem[]
-  checked: boolean
-}
-
-interface CleanItem {
-  id: string
-  name: string
-  path: string
-  size: number
-  count: number
-  checked: boolean
-  is_registry: boolean
-}
-
-interface ScanResult {
-  categories: CleanCategory[]
-  total_size: number
-  total_count: number
-}
-
-interface CleanResult {
-  freed_bytes: number
-  freed_count: number
-  errors: string[]
-}
-
-interface StartupItem {
-  name: string
-  path: string
-  enabled: boolean
-  location: string
-}
-
-interface InstalledProgram {
-  name: string
-  version: string
-  publisher: string
-  install_date: string
-  size: string
-  uninstall_string: string
-}
-
-interface DiskAnalysis {
-  path: string
-  total_size: number
-  folders: FolderSize[]
-}
-
-interface FolderSize {
-  name: string
-  path: string
-  size: number
-  file_count: number
-}
+import ErrorBoundary from './components/ErrorBoundary'
+import type { CleanCategory, CleanItem, CleanResult, DiskAnalysis, InstalledProgram, ScanProgress, ScanResult, StartupItem } from './types'
 
 type Tab = 'cleaner' | 'registry' | 'drivers' | 'files' | 'processes' | 'tools' | 'startup' | 'uninstall' | 'disk' | 'settings'
 
@@ -365,6 +308,7 @@ export default function App() {
       />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header onAnalyzeDisk={handleAnalyzeDisk} analyzingDisk={analyzingDisk} />
+        <ErrorBoundary key={activeTab}>
         <main className="flex-1 overflow-auto p-4 md:p-6">
           {activeTab === 'cleaner' && (
             <CleanerTab
@@ -428,6 +372,7 @@ export default function App() {
           )}
           {activeTab === 'settings' && <SettingsTab />}
         </main>
+        </ErrorBoundary>
       </div>
       {showScanModal && (
         <ScanProgressModal
