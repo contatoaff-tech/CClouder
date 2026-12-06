@@ -54,3 +54,27 @@ jobs:
           name: CClouder-exe
           path: shell/bin/Release/net10.0-windows/win-x64/publish/CClouder.exe
           if-no-files-found: error
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Auditoria npm (falha apenas em vulnerabilidades críticas)
+        run: npm audit --omit=dev --audit-level=critical
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Auditoria NuGet (pacotes vulneráveis falham o job)
+        shell: pwsh
+        run: |
+          dotnet restore shell/CClouder.csproj -p:EnableWindowsTargeting=true
+          dotnet list shell/CClouder.csproj package --vulnerable --include-transitive --no-restore | Tee-Object -Variable out
+          if ($out -match 'High|Critical') { throw 'Pacotes NuGet vulneráveis encontrados' }
