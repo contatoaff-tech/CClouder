@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # Frontend (React/TypeScript)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Shell nativo (.NET 10 / WPF)
+  - package-ecosystem: "nuget"
+    directory: "/shell"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
